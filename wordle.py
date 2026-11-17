@@ -6,7 +6,9 @@ from game_engine import (
     check_guess,
     give_hint,
     get_max_hints,
-    calculate_score
+    calculate_score,
+    load_high_score,
+    save_high_score
 )
 
 # Welcome Screen
@@ -122,7 +124,9 @@ guess_num = 1
 
 player_level = 1
 questions_completed = 0
-
+high_score = (
+    load_high_score()
+)
 while True:
 
     # Get new question
@@ -153,7 +157,10 @@ while True:
     welcome_screen(
         she_said
     )
-
+    print(
+        f"🏆 High Score: "
+        f"{high_score}"
+    )
     print(
         f"\n🎮 Level: "
         f"{player_level}"
@@ -370,6 +377,20 @@ while True:
         print(
             f"\n✅ She said:"
             f" '{sentence}'"
+        )
+        if total_score > high_score:
+
+            print(
+                "\n🔥 NEW "
+                "HIGH SCORE!"
+            )
+
+        high_score = (
+            total_score
+        )
+
+        save_high_score(
+            high_score
         )
 
         play_again = input(

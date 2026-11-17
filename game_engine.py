@@ -1,7 +1,7 @@
 # Imports
 import random
 from data.questions import questions
-
+import json
 # Question System
 
 
@@ -192,6 +192,34 @@ def give_hint(
     )
 
 # scoring system
+# load the highscore
+
+
+def load_high_score():
+
+    try:
+
+        with open(
+            "data/high_score.json",
+            "r"
+        ) as file:
+
+            data = json.load(
+                file
+            )
+
+            return data.get(
+                "high_score",
+                0
+            )
+
+    except (
+        FileNotFoundError,
+        json.JSONDecodeError
+    ):
+
+        return 0
+# calculate score
 
 
 def calculate_score(
@@ -237,3 +265,23 @@ def calculate_score(
         final_score,
         0
     )
+# save score
+
+
+def save_high_score(
+    score
+):
+
+    with open(
+        "data/high_score.json",
+        "w"
+    ) as file:
+
+        json.dump(
+            {
+                "high_score":
+                score
+            },
+            file,
+            indent=4
+        )
