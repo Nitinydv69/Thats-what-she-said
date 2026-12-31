@@ -246,9 +246,10 @@ with mode_note:
     st.markdown(f'<p class="twss-note" style="padding-top:27px">{MODE_RULES[st.session_state.mode]["guesses"]} guesses · {MODE_RULES[st.session_state.mode]["hints"]} hints</p>', unsafe_allow_html=True)
 
 idx = clue_index(question["sentence"])
-st.markdown('<div class="twss-clue"><div class="twss-meta">VISUAL CLUE · LOOK CLOSER</div>', unsafe_allow_html=True)
-st.markdown(clue_svg(idx), unsafe_allow_html=True)
-st.markdown('<div class="twss-note">A visual hint. Not the answer.</div></div>', unsafe_allow_html=True)
+st.markdown(
+    f'<div class="twss-clue"><div class="twss-meta">VISUAL CLUE · LOOK CLOSER</div>{clue_svg(idx)}<div class="twss-note">A visual hint. Not the answer.</div></div>',
+    unsafe_allow_html=True,
+)
 
 # Legend
 legend = st.columns(3)
