@@ -161,6 +161,32 @@ def clue_index(sentence):
 
 
 
+def clue_caption(sentence):
+    s = sentence.lower()
+    captions = [
+        (("stuck", "jammed", "slipping"), "Something has got itself wedged in a very inconvenient place."),
+        (("big", "bigger", "size"), "The object is comically oversized — definitely not what the space was designed for."),
+        (("fast", "early", "right now", "yet", "slow down", "longer than"), "A stopwatch is racing ahead; this one is all about timing."),
+        (("pressure", "push", "hard", "stop", "keep going"), "Someone is putting a little too much force into that button."),
+        (("wet", "water", "slippery", "leak", "soaked"), "A glass has tipped over and water is spreading everywhere."),
+        (("long", "length"), "A measuring tape keeps unrolling, making the length impossible to ignore."),
+        (("broke", "break", "bend"), "The pencil has snapped under pressure. Maybe go a little easier."),
+        (("fit", "inside", "deeper", "pulled out"), "A key is being lined up with a keyhole — getting the fit just right."),
+        (("mess", "messy", "clean", "spill"), "A bucket has tipped over and made a spectacular mess."),
+        (("work", "printer", "sound", "noise", "mechanical"), "The office printer is jammed, flashing a warning and refusing to cooperate."),
+        (("support", "help"), "A stack of books needs a support to stop it toppling over."),
+        (("rain", "umbrella", "drip"), "An umbrella is trying its best while the rain comes down."),
+        (("tangle", "complicated", "cable"), "A pair of earbuds has become a knot that nobody asked for."),
+        (("shaking", "spin", "intense", "violent"), "The washing machine is shaking so much that something is clearly unbalanced."),
+        (("sudden", "exploded", "came out", "everywhere"), "A fizzy drink has burst open and sprayed everywhere."),
+        (("soft", "gentler", "carefully", "plant"), "A little plant is being watered gently — delicate handling matters.")
+    ]
+    for words, caption in captions:
+        if any(word in s for word in words):
+            return caption
+    return "A small everyday mishap, illustrated with rather more drama than it deserves."
+
+
 def clue_svg(index):
     """Self-contained original vector clue art; no external asset or URL."""
     art = [
