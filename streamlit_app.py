@@ -110,7 +110,7 @@ def choose_question(level, previous_sentence=None):
 
 
 def score_for(guess_number, difficulty, hints_used):
-    base = {1: 100, 2: 80, 3: 60, 4: 40, 5: 20, 6: 10}.get(guess_number, 0)
+    base = max(10, 100 - (guess_number - 1) * 10)
     return max(0, base + difficulty * 5 - hints_used * 10)
 
 
