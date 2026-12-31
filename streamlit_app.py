@@ -35,7 +35,7 @@ st.markdown(
       color: #f2f4f0;
       font-family: 'Space Grotesk', sans-serif;
     }
-    [data-testid="stHeader"] { background: transparent; }
+    [data-testid="stHeader"] { background: transparent; }\n    [data-testid="stToolbar"] { display: none; }
     .block-container { max-width: 760px; padding-top: 2.3rem; padding-bottom: 4rem; }
     .twss-kicker {
       color: var(--twss-lime); font: 10px 'DM Mono', monospace;
@@ -67,13 +67,13 @@ st.markdown(
     .twss-empty { background:#1b222a; border-color:rgba(255,255,255,.12); color:#aeb7c0; }
     .twss-note { color:var(--twss-muted); font-size:12px; }
     .twss-clue { background:linear-gradient(145deg,#17212a,#10151b); border:1px solid var(--twss-line); border-radius:18px; padding:14px; margin:18px 0 22px; }
-    .twss-art { height:260px; border-radius:12px; margin:10px 0; background-image:url("/app/static/twss-clues.svg"); background-size:400% 400%; background-repeat:no-repeat; border:1px solid rgba(255,255,255,.07); }
+    .twss-art { width:100%; height:230px; border-radius:12px; margin:10px 0; background-image:url("/app/static/twss-clues.svg"); background-size:400% 400%; background-repeat:no-repeat; border:1px solid rgba(255,255,255,.07); }
     .twss-art.art-0 {background-position:0% 0%}.twss-art.art-1 {background-position:33.333% 0%}.twss-art.art-2 {background-position:66.666% 0%}.twss-art.art-3 {background-position:100% 0%}
     .twss-art.art-4 {background-position:0% 33.333%}.twss-art.art-5 {background-position:33.333% 33.333%}.twss-art.art-6 {background-position:66.666% 33.333%}.twss-art.art-7 {background-position:100% 33.333%}
     .twss-art.art-8 {background-position:0% 66.666%}.twss-art.art-9 {background-position:33.333% 66.666%}.twss-art.art-10 {background-position:66.666% 66.666%}.twss-art.art-11 {background-position:100% 66.666%}
     .twss-art.art-12 {background-position:0% 100%}.twss-art.art-13 {background-position:33.333% 100%}.twss-art.art-14 {background-position:66.666% 100%}.twss-art.art-15 {background-position:100% 100%}
-    div.stButton > button[kind="primary"], div.stFormSubmitButton > button[kind="primary"] {
-      background:var(--twss-lime); color:#0b0d10; border:0; font-weight:700;
+    [data-testid="stFormSubmitButton"] button, div.stButton > button[kind="primary"] {
+      background:var(--twss-lime) !important; color:#0b0d10 !important; border:0 !important; font-weight:700;
     }
     div.stButton > button, div.stFormSubmitButton > button {
       border-radius:9px; min-height:42px;
@@ -252,7 +252,6 @@ for index, entry in enumerate(st.session_state.guesses, start=1):
 # ---------------------------------------------------------------------
 if not st.session_state.round_over:
     remaining_guesses = MAX_GUESSES - guess_count
-    st.markdown('<div class="twss-panel">', unsafe_allow_html=True)
     with st.form("guess_form", clear_on_submit=True):
         guess_text = st.text_input(
             "YOUR GUESS",
@@ -325,7 +324,6 @@ if not st.session_state.round_over:
 
     if st.session_state.get("latest_hint"):
         st.info(f"Hint: **{st.session_state.latest_hint}** is in the sentence.")
-    st.markdown('</div>', unsafe_allow_html=True)
 
 
 # ---------------------------------------------------------------------
