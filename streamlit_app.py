@@ -311,11 +311,11 @@ if not st.session_state.round_over:
                 hint_number = len(st.session_state.hints_used)
                 position = answer.index(hint) + 1
                 if hint_number == 1:
-                    st.session_state.latest_hint = f"One of the words is in position {position}."
+                    st.session_state.latest_hint = f"Word {position} starts with “{hint[0]}” and has {len(hint)} letters."
                 elif hint_number == 2:
-                    st.session_state.latest_hint = f"The word in position {position} starts with “{hint[0]}”."
+                    st.session_state.latest_hint = f"Word {position} starts with “{hint[0]}”."
                 else:
-                    st.session_state.latest_hint = f"The word “{hint}” appears in the sentence."
+                    st.session_state.latest_hint = f"Word {position} is “{hint}”."
             else:
                 st.session_state.latest_hint = "No unrevealed words left."
             st.rerun()
@@ -323,7 +323,7 @@ if not st.session_state.round_over:
         st.markdown(f'<p class="twss-note" style="padding-top:10px">Hints remaining: {hints_remaining}. Each hint costs 10 points.</p>', unsafe_allow_html=True)
 
     if st.session_state.get("latest_hint"):
-        st.info(f"Hint: **{st.session_state.latest_hint}** is in the sentence.")
+        st.info(f"Hint: **{st.session_state.latest_hint}**")
 
 
 # ---------------------------------------------------------------------
