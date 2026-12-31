@@ -21,11 +21,12 @@ On Windows, activate the environment with `.venv\\Scripts\\activate`.
 
 - Each round gives you a sentence category, difficulty and word count.
 - Enter a guess with exactly the same number of words.
-- You get up to six guesses.
+- Choose Easy (9 guesses, 3 hints), Normal (7 guesses, 2 hints) or Hard (6 guesses, 1 hint).
+- Each round includes an original illustrated visual clue matched to the sentence.
 - 🟩 means the word is correct and in the right position.
 - 🟨 means the word is in the sentence but in another position.
 - ⬛ means the word is not in the sentence.
-- Hints reveal a word in the sentence and reduce the round score.
+- Hints become progressively more useful: word position, first letter, then a revealed word. Each hint reduces the round score.
 - Solve ten sentences at a level to advance.
 
 Scoring rewards solving in fewer guesses, adds a difficulty bonus and subtracts points for hints.
@@ -40,7 +41,7 @@ Scoring rewards solving in fewer guesses, adds a difficulty bonus and subtracts 
 ├── game_engine.py
 ├── wordle.py
 ├── streamlit_app.py
-└── requirements.txt
+├── static/\n│   └── twss-clues.svg\n└── requirements.txt
 ```
 
 - `wordle.py` is the original terminal game.
