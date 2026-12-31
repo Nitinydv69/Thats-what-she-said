@@ -153,7 +153,7 @@ def hints_allowed(level):
 
 def clue_index(sentence):
     s = sentence.lower()
-    rules = [(("stuck", "slipping", "fit", "inside"), 0), (("big", "bigger", "size", "long"), 1), (("fast", "early", "right now", "yet"), 2), (("stop", "keep going", "pressure", "push", "hard"), 3), (("wet", "water", "leak", "slippery"), 4), (("longer", "length"), 5), (("broke", "break", "wrong", "carefully"), 6), (("smooth", "backwards", "tight", "twist"), 7), (("mess", "messy", "accident", "fall"), 8), (("work", "printer", "mechanical", "sound", "noise"), 9), (("support", "help", "light"), 10), (("rain", "umbrella", "drip"), 11), (("tangle", "cable", "complicated"), 12), (("shaking", "spin", "intense", "violent"), 13), (("came out", "exploded", "spill", "perfectly"), 14), (("soft", "gentler", "plant", "care"), 15)]
+    rules = [(("longer", "length", "measuring tape", "tape measure"), 5), (("stuck", "slipping", "fit", "inside"), 0), (("big", "bigger", "size"), 1), (("fast", "early", "right now", "yet"), 2), (("stop", "keep going", "pressure", "push", "hard"), 3), (("wet", "water", "leak", "slippery"), 4), (("broke", "break", "wrong", "carefully"), 6), (("smooth", "backwards", "tight", "twist"), 7), (("mess", "messy", "accident", "fall"), 8), (("work", "printer", "mechanical", "sound", "noise"), 9), (("support", "help", "light"), 10), (("rain", "umbrella", "drip"), 11), (("tangle", "cable", "complicated"), 12), (("shaking", "spin", "intense", "violent"), 13), (("came out", "exploded", "spill", "perfectly"), 14), (("soft", "gentler", "plant", "care"), 15)]
     for words, index in rules:
         if any(word in s for word in words):
             return index
@@ -272,10 +272,17 @@ with mode_note:
     st.markdown(f'<p class="twss-note" style="padding-top:27px">{MODE_RULES[st.session_state.mode]["guesses"]} guesses · {MODE_RULES[st.session_state.mode]["hints"]} hints</p>', unsafe_allow_html=True)
 
 idx = clue_index(question["sentence"])
-st.markdown(
-    f'<div class="twss-clue"><div class="twss-meta">VISUAL CLUE · LOOK CLOSER</div>{clue_svg(idx)}<div class="twss-caption">{clue_caption(question["sentence"])}</div><div class="twss-note">A visual hint. Not the answer.</div></div>',
-    unsafe_allow_html=True,
-)
+st.markdown('<div class="twss-clue"><div class="twss-meta">VISUAL CLUE · LOOK CLOSER</div></div>', unsafe_allow_html=True)
+if idx == 5:
+    st.image(
+        "https://images.pexels.com/photos/7147596/pexels-photo-7147596.jpeg?cs=srgb&dl=pexels-michael-burrows-7147596.jpg&fm=jpg",
+        use_container_width=True,
+        caption="A real measuring tape uncoils across a worktable — a visual cue for length."
+    )
+    st.markdown('<div class="twss-note">Photo: Michael Burrows / Pexels · Free to use under the Pexels licence.</div>', unsafe_allow_html=True)
+else:
+    st.markdown(clue_svg(idx), unsafe_allow_html=True)
+st.markdown(f'<div class="twss-caption">{clue_caption(question["sentence"])}</div><div class="twss-note">A visual hint. Not the answer.</div></div>', unsafe_allow_html=True)
 
 # Legend
 legend = st.columns(3)
