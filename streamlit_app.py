@@ -66,6 +66,12 @@ st.markdown(
     .twss-grey { background:#3a3f46; border-color:#3a3f46; }
     .twss-empty { background:#1b222a; border-color:rgba(255,255,255,.12); color:#aeb7c0; }
     .twss-note { color:var(--twss-muted); font-size:12px; }
+    .twss-clue { background:linear-gradient(145deg,#17212a,#10151b); border:1px solid var(--twss-line); border-radius:18px; padding:14px; margin:18px 0 22px; }
+    .twss-art { height:260px; border-radius:12px; margin:10px 0; background-image:url("images/twss-clues.svg"); background-size:400% 400%; background-repeat:no-repeat; border:1px solid rgba(255,255,255,.07); }
+    .twss-art.art-0 {background-position:0% 0%}.twss-art.art-1 {background-position:33.333% 0%}.twss-art.art-2 {background-position:66.666% 0%}.twss-art.art-3 {background-position:100% 0%}
+    .twss-art.art-4 {background-position:0% 33.333%}.twss-art.art-5 {background-position:33.333% 33.333%}.twss-art.art-6 {background-position:66.666% 33.333%}.twss-art.art-7 {background-position:100% 33.333%}
+    .twss-art.art-8 {background-position:0% 66.666%}.twss-art.art-9 {background-position:33.333% 66.666%}.twss-art.art-10 {background-position:66.666% 66.666%}.twss-art.art-11 {background-position:100% 66.666%}
+    .twss-art.art-12 {background-position:0% 100%}.twss-art.art-13 {background-position:33.333% 100%}.twss-art.art-14 {background-position:66.666% 100%}.twss-art.art-15 {background-position:100% 100%}
     div.stButton > button[kind="primary"], div.stFormSubmitButton > button[kind="primary"] {
       background:var(--twss-lime); color:#0b0d10; border:0; font-weight:700;
     }
@@ -143,6 +149,17 @@ def hints_allowed(level):
     return MODE_RULES[st.session_state.get("mode", "Easy")]["hints"]
 
 
+
+
+def clue_index(sentence):
+    s = sentence.lower()
+    rules = [(("stuck", "slipping", "fit", "inside"), 0), (("big", "bigger", "size", "long"), 1), (("fast", "early", "right now", "yet"), 2), (("stop", "keep going", "pressure", "push", "hard"), 3), (("wet", "water", "leak", "slippery"), 4), (("longer", "length"), 5), (("broke", "break", "wrong", "carefully"), 6), (("smooth", "backwards", "tight", "twist"), 7), (("mess", "messy", "accident", "fall"), 8), (("work", "printer", "mechanical", "sound", "noise"), 9), (("support", "help", "light"), 10), (("rain", "umbrella", "drip"), 11), (("tangle", "cable", "complicated"), 12), (("shaking", "spin", "intense", "violent"), 13), (("came out", "exploded", "spill", "perfectly"), 14), (("soft", "gentler", "plant", "care"), 15)]
+    for words, index in rules:
+        if any(word in s for word in words):
+            return index
+    return sum(map(ord, s)) % 16
+
+
 def reset_game():
     st.session_state.level = 1
     st.session_state.solved_this_level = 0
@@ -187,6 +204,25 @@ st.markdown(
     f' &nbsp;·&nbsp; GUESSES <strong>{guess_count}/{MAX_GUESSES}</strong></div>'
     f'<p style="margin:12px 0 0;color:#dce2e7">The sentence contains <strong>{len(answer)} words</strong>.'
     ' Guess every word in the correct order.</p></div>',
+    unsafe_allow_html=True,
+)
+
+mode_col, mode_note = st.columns([1, 2])
+with mode_col:
+    selected_mode = st.selectbox("DIFFICULTY MODE", list(MODE_RULES), index=list(MODE_RULES).index(st.session_state.mode))
+    if selected_mode != st.session_state.mode:
+        st.session_state.mode = selected_mode
+        st.session_state.guesses = []
+        st.session_state.hints_used = []
+        st.session_state.round_over = False
+        st.session_state.message = ""
+        st.rerun()
+with mode_note:
+    st.markdown(f'<p class="twss-note" style="padding-top:27px">{MODE_RULES[st.session_state.mode]["guesses"]} guesses · {MODE_RULES[st.session_state.mode]["hints"]} hints</p>', unsafe_allow_html=True)
+
+idx = clue_index(question["sentence"])
+st.markdown(
+    f'<div class="twss-clue"><div class="twss-meta">VISUAL CLUE · LOOK CLOSER</div><div class="twss-art art-{idx}"></div><div class="twss-note">A visual hint. Not the answer.</div></div>',
     unsafe_allow_html=True,
 )
 
