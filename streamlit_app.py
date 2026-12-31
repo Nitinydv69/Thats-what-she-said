@@ -67,7 +67,7 @@ st.markdown(
     .twss-empty { background:#1b222a; border-color:rgba(255,255,255,.12); color:#aeb7c0; }
     .twss-note { color:var(--twss-muted); font-size:12px; }
     .twss-clue { background:linear-gradient(145deg,#17212a,#10151b); border:1px solid var(--twss-line); border-radius:18px; padding:14px; margin:18px 0 22px; }
-    .twss-art { width:100%; height:230px; border-radius:12px; margin:10px 0; background-image:url("/app/static/twss-clues.svg"); background-size:400% 400%; background-repeat:no-repeat; border:1px solid rgba(255,255,255,.07); }
+    .twss-clue svg { display:block; width:100%; max-height:250px; margin:10px 0; border:1px solid rgba(255,255,255,.07); border-radius:12px; }
     .twss-art.art-0 {background-position:0% 0%}.twss-art.art-1 {background-position:33.333% 0%}.twss-art.art-2 {background-position:66.666% 0%}.twss-art.art-3 {background-position:100% 0%}
     .twss-art.art-4 {background-position:0% 33.333%}.twss-art.art-5 {background-position:33.333% 33.333%}.twss-art.art-6 {background-position:66.666% 33.333%}.twss-art.art-7 {background-position:100% 33.333%}
     .twss-art.art-8 {background-position:0% 66.666%}.twss-art.art-9 {background-position:33.333% 66.666%}.twss-art.art-10 {background-position:66.666% 66.666%}.twss-art.art-11 {background-position:100% 66.666%}
@@ -160,6 +160,31 @@ def clue_index(sentence):
     return sum(map(ord, s)) % 16
 
 
+
+def clue_svg(index):
+    """Self-contained original vector clue art; no external asset or URL."""
+    art = [
+        '<path d="M75 160 C35 80 125 55 145 125 S245 170 215 95" fill="none" stroke="#b8f36b" stroke-width="18" stroke-linecap="round"/><path d="M70 90 C35 25 145 15 150 85" fill="none" stroke="#8da7ff" stroke-width="12" stroke-linecap="round"/>',
+        '<rect x="95" y="65" width="110" height="130" rx="18" fill="#8da7ff"/><path d="M110 65 V40 Q150 15 190 40 V65" fill="none" stroke="#b8f36b" stroke-width="12"/><path d="M110 130 H190" stroke="#18212b" stroke-width="8"/>',
+        '<circle cx="150" cy="125" r="85" fill="#17232d" stroke="#b8f36b" stroke-width="12"/><path d="M150 125 L150 65 M150 125 L205 145" stroke="#f2f4f0" stroke-width="12" stroke-linecap="round"/><circle cx="150" cy="125" r="9" fill="#8da7ff"/>',
+        '<path d="M55 175 Q150 30 245 175" fill="none" stroke="#b8f36b" stroke-width="22" stroke-linecap="round"/><path d="M75 190 H225" stroke="#8da7ff" stroke-width="12" stroke-linecap="round"/>',
+        '<path d="M95 50 C60 100 80 145 120 150 C160 155 160 205 125 220 M190 55 C235 105 210 145 180 165" fill="none" stroke="#8da7ff" stroke-width="18" stroke-linecap="round"/><circle cx="150" cy="115" r="12" fill="#b8f36b"/>',
+        '<path d="M55 175 H245 M75 145 V205 M225 145 V205 M150 65 V175" stroke="#b8f36b" stroke-width="12"/><path d="M130 85 L150 60 L170 85" fill="none" stroke="#8da7ff" stroke-width="10"/>',
+        '<path d="M90 60 L210 190 M210 60 L90 190" stroke="#b8f36b" stroke-width="18" stroke-linecap="round"/><circle cx="150" cy="125" r="75" fill="none" stroke="#8da7ff" stroke-width="8"/>',
+        '<rect x="75" y="45" width="150" height="175" rx="8" fill="#8da7ff"/><circle cx="195" cy="135" r="8" fill="#0b0d10"/><path d="M95 70 H175" stroke="#b8f36b" stroke-width="9"/>',
+        '<path d="M80 60 Q150 25 220 60 L190 200 Q150 235 110 200 Z" fill="#b8f36b"/><path d="M95 80 Q150 120 205 80" fill="none" stroke="#8da7ff" stroke-width="12"/>',
+        '<rect x="75" y="55" width="150" height="145" rx="12" fill="#8da7ff"/><rect x="95" y="80" width="110" height="70" rx="5" fill="#17232d"/><path d="M105 170 H195" stroke="#b8f36b" stroke-width="10"/>',
+        '<path d="M150 45 V205 M80 90 H220" stroke="#b8f36b" stroke-width="12" stroke-linecap="round"/><circle cx="150" cy="125" r="65" fill="none" stroke="#8da7ff" stroke-width="14"/>',
+        '<path d="M55 120 Q150 15 245 120 Z" fill="#8da7ff"/><path d="M150 120 V210 M95 210 H205" stroke="#b8f36b" stroke-width="12" stroke-linecap="round"/>',
+        '<path d="M65 70 L235 190 M235 70 L65 190" stroke="#8da7ff" stroke-width="14" stroke-linecap="round"/><path d="M150 45 V215" stroke="#b8f36b" stroke-width="10"/>',
+        '<circle cx="150" cy="125" r="80" fill="none" stroke="#8da7ff" stroke-width="16"/><path d="M150 45 V205 M70 125 H230" stroke="#b8f36b" stroke-width="10"/>',
+        '<path d="M80 80 Q150 20 220 80 L200 195 Q150 230 100 195 Z" fill="#8da7ff"/><path d="M110 120 Q150 155 190 120" stroke="#b8f36b" stroke-width="12" fill="none"/>',
+        '<path d="M150 210 V120 M150 155 C65 150 65 65 65 65 C140 55 150 100 150 120 M150 155 C235 150 235 65 235 65 C160 55 150 100 150 120" fill="#79d8bc" stroke="#b8f36b" stroke-width="8"/>'
+    ]
+    drawing = art[index % len(art)]
+    return f'<svg viewBox="0 0 300 250" role="img" aria-label="Original visual clue illustration" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="cluebg" x2="1" y2="1"><stop stop-color="#1b2731"/><stop offset="1" stop-color="#10161d"/></linearGradient></defs><rect width="300" height="250" rx="18" fill="url(#cluebg)"/><circle cx="150" cy="125" r="105" fill="#18232c" stroke="#ffffff" stroke-opacity=".08"/>{drawing}</svg>'
+
+
 def reset_game():
     st.session_state.level = 1
     st.session_state.solved_this_level = 0
@@ -221,10 +246,9 @@ with mode_note:
     st.markdown(f'<p class="twss-note" style="padding-top:27px">{MODE_RULES[st.session_state.mode]["guesses"]} guesses · {MODE_RULES[st.session_state.mode]["hints"]} hints</p>', unsafe_allow_html=True)
 
 idx = clue_index(question["sentence"])
-st.markdown(
-    f'<div class="twss-clue"><div class="twss-meta">VISUAL CLUE · LOOK CLOSER</div><div class="twss-art art-{idx}"></div><div class="twss-note">A visual hint. Not the answer.</div></div>',
-    unsafe_allow_html=True,
-)
+st.markdown('<div class="twss-clue"><div class="twss-meta">VISUAL CLUE · LOOK CLOSER</div>', unsafe_allow_html=True)
+st.markdown(clue_svg(idx), unsafe_allow_html=True)
+st.markdown('<div class="twss-note">A visual hint. Not the answer.</div></div>', unsafe_allow_html=True)
 
 # Legend
 legend = st.columns(3)
