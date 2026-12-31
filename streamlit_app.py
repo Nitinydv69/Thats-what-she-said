@@ -273,7 +273,7 @@ with mode_note:
 
 idx = clue_index(question["sentence"])
 st.markdown(
-    f'<div class="twss-clue"><div class="twss-meta">VISUAL CLUE · LOOK CLOSER</div>{clue_svg(idx)}<div class="twss-note">A visual hint. Not the answer.</div></div>',
+    f'<div class="twss-clue"><div class="twss-meta">VISUAL CLUE · LOOK CLOSER</div>{clue_svg(idx)}<div class="twss-caption">{clue_caption(question["sentence"])}</div><div class="twss-note">A visual hint. Not the answer.</div></div>',
     unsafe_allow_html=True,
 )
 
