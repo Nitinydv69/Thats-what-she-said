@@ -85,7 +85,7 @@ st.markdown(
 # ---------------------------------------------------------------------
 # Game rules and helpers
 # ---------------------------------------------------------------------
-MAX_GUESSES = 6
+MODE_RULES = {"Easy": {"guesses": 9, "hints": 3}, "Normal": {"guesses": 7, "hints": 2}, "Hard": {"guesses": 6, "hints": 1}}
 
 
 def words_for_question(question):
@@ -140,13 +140,7 @@ def start_round():
 
 
 def hints_allowed(level):
-    if level <= 2:
-        return 3
-    if level <= 5:
-        return 2
-    if level <= 7:
-        return 1
-    return 0
+    return MODE_RULES[st.session_state.get("mode", "Easy")]["hints"]
 
 
 def reset_game():
@@ -158,6 +152,7 @@ def reset_game():
 
 
 if "question" not in st.session_state:
+    st.session_state.mode = "Easy"
     st.session_state.level = 1
     st.session_state.solved_this_level = 0
     st.session_state.total_score = 0
@@ -171,12 +166,13 @@ if "question" not in st.session_state:
 st.markdown('<div class="twss-kicker">A WORD GAME WITH QUESTIONABLE SENTENCES</div>', unsafe_allow_html=True)
 st.markdown('<h1 class="twss-title">THAT’S WHAT<br><span>SHE SAID.</span></h1>', unsafe_allow_html=True)
 st.markdown(
-    '<p class="twss-subtitle">Six guesses. One suspicious sentence. You know the drill.</p>',
+    '<p class="twss-subtitle">One suspicious sentence. A visual clue. How innocent can your guess possibly be?</p>',
     unsafe_allow_html=True,
 )
 
 question = st.session_state.question
 answer = words_for_question(question)
+MAX_GUESSES = MODE_RULES[st.session_state.get("mode", "Easy")]["guesses"]
 guess_count = len(st.session_state.guesses)
 hints_remaining = max(0, hints_allowed(st.session_state.level) - len(st.session_state.hints_used))
 
