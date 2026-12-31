@@ -1,0 +1,318 @@
+import random
+import re
+import streamlit as st
+
+from data.questions import questions
+
+
+# ---------------------------------------------------------------------
+# Page setup
+# ---------------------------------------------------------------------
+st.set_page_config(
+    page_title="TWSS Wordle — That's What She Said",
+    page_icon="💬",
+    layout="centered",
+    initial_sidebar_state="collapsed",
+)
+
+st.markdown(
+    """
+    <style>
+    @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+
+    :root {
+      --twss-bg: #0b0d10;
+      --twss-panel: #141920;
+      --twss-line: rgba(255,255,255,.10);
+      --twss-lime: #b8f36b;
+      --twss-blue: #8da7ff;
+      --twss-muted: #929ba5;
+    }
+    .stApp {
+      background:
+        radial-gradient(ellipse at 50% -15%, rgba(141,167,255,.13), transparent 42%),
+        var(--twss-bg);
+      color: #f2f4f0;
+      font-family: 'Space Grotesk', sans-serif;
+    }
+    [data-testid="stHeader"] { background: transparent; }
+    .block-container { max-width: 760px; padding-top: 2.3rem; padding-bottom: 4rem; }
+    .twss-kicker {
+      color: var(--twss-lime); font: 10px 'DM Mono', monospace;
+      letter-spacing: .16em; text-transform: uppercase; margin-bottom: 12px;
+    }
+    .twss-title {
+      font: 700 clamp(38px, 8vw, 66px)/.98 'Space Grotesk', sans-serif;
+      letter-spacing: -.07em; color: #f2f4f0; margin: 0;
+    }
+    .twss-title span { color: var(--twss-lime); }
+    .twss-subtitle { color: var(--twss-muted); margin: 13px 0 25px; font-size: 15px; }
+    .twss-panel {
+      background: linear-gradient(145deg, rgba(25,34,42,.96), rgba(15,20,26,.98));
+      border: 1px solid var(--twss-line); border-radius: 18px;
+      padding: 18px 20px; margin: 18px 0;
+    }
+    .twss-meta { color: var(--twss-muted); font: 10px 'DM Mono', monospace;
+      letter-spacing: .08em; text-transform: uppercase; }
+    .twss-meta strong { color: var(--twss-lime); font-weight: 500; }
+    .twss-tile {
+      min-height: 48px; display:flex; align-items:center; justify-content:center;
+      padding: 9px 5px; border-radius: 8px; border: 1px solid rgba(255,255,255,.12);
+      color: #fff; font: 600 12px 'DM Mono', monospace; text-transform: uppercase;
+      overflow-wrap:anywhere; text-align:center; margin-bottom: 5px;
+    }
+    .twss-green { background:#538d4e; border-color:#538d4e; }
+    .twss-yellow { background:#b59f3b; border-color:#b59f3b; }
+    .twss-grey { background:#3a3f46; border-color:#3a3f46; }
+    .twss-empty { background:#1b222a; border-color:rgba(255,255,255,.12); color:#aeb7c0; }
+    .twss-note { color:var(--twss-muted); font-size:12px; }
+    div.stButton > button[kind="primary"], div.stFormSubmitButton > button[kind="primary"] {
+      background:var(--twss-lime); color:#0b0d10; border:0; font-weight:700;
+    }
+    div.stButton > button, div.stFormSubmitButton > button {
+      border-radius:9px; min-height:42px;
+    }
+    [data-testid="stMetric"] {
+      background:rgba(255,255,255,.035); border:1px solid var(--twss-line);
+      border-radius:12px; padding:12px 15px;
+    }
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
+
+
+# ---------------------------------------------------------------------
+# Game rules and helpers
+# ---------------------------------------------------------------------
+MAX_GUESSES = 6
+
+
+def words_for_question(question):
+    return re.findall(r"[A-Z0-9']+", question["sentence"].upper())
+
+
+def available_questions(level):
+    pool = [q for q in questions if q.get("difficulty", 1) <= level]
+    return pool or questions
+
+
+def choose_question(level, previous_sentence=None):
+    pool = available_questions(level)
+    fresh = [q for q in pool if q["sentence"] != previous_sentence]
+    return random.choice(fresh or pool)
+
+
+def score_for(guess_number, difficulty, hints_used):
+    base = {1: 100, 2: 80, 3: 60, 4: 40, 5: 20, 6: 10}.get(guess_number, 0)
+    return max(0, base + difficulty * 5 - hints_used * 10)
+
+
+def evaluate_guess(guess_words, answer_words):
+    """Wordle-style feedback with duplicate-word counts handled correctly."""
+    result = ["grey"] * len(answer_words)
+    remaining = answer_words.copy()
+
+    for i, word in enumerate(guess_words):
+        if word == answer_words[i]:
+            result[i] = "green"
+            remaining[i] = None
+
+    for i, word in enumerate(guess_words):
+        if result[i] == "green":
+            continue
+        if word in remaining:
+            result[i] = "yellow"
+            remaining[remaining.index(word)] = None
+
+    return result
+
+
+def start_round():
+    previous = st.session_state.get("question", {}).get("sentence")
+    question = choose_question(st.session_state.level, previous)
+    st.session_state.question = question
+    st.session_state.guesses = []
+    st.session_state.hints_used = []
+    st.session_state.round_over = False
+    st.session_state.won = False
+    st.session_state.message = ""
+
+
+def hints_allowed(level):
+    if level <= 2:
+        return 3
+    if level <= 5:
+        return 2
+    if level <= 7:
+        return 1
+    return 0
+
+
+def reset_game():
+    st.session_state.level = 1
+    st.session_state.solved_this_level = 0
+    st.session_state.total_score = 0
+    st.session_state.high_score = 0
+    start_round()
+
+
+if "question" not in st.session_state:
+    st.session_state.level = 1
+    st.session_state.solved_this_level = 0
+    st.session_state.total_score = 0
+    st.session_state.high_score = 0
+    start_round()
+
+
+# ---------------------------------------------------------------------
+# Header and status
+# ---------------------------------------------------------------------
+st.markdown('<div class="twss-kicker">A WORD GAME WITH QUESTIONABLE SENTENCES</div>', unsafe_allow_html=True)
+st.markdown('<h1 class="twss-title">THAT’S WHAT<br><span>SHE SAID.</span></h1>', unsafe_allow_html=True)
+st.markdown(
+    '<p class="twss-subtitle">Six guesses. One suspicious sentence. You know the drill.</p>',
+    unsafe_allow_html=True,
+)
+
+question = st.session_state.question
+answer = words_for_question(question)
+guess_count = len(st.session_state.guesses)
+hints_remaining = max(0, hints_allowed(st.session_state.level) - len(st.session_state.hints_used))
+
+m1, m2, m3 = st.columns(3)
+m1.metric("LEVEL", st.session_state.level)
+m2.metric("TOTAL SCORE", st.session_state.total_score)
+m3.metric("SOLVED THIS LEVEL", f'{st.session_state.solved_this_level}/10')
+
+st.markdown(
+    f'<div class="twss-panel"><div class="twss-meta">CATEGORY <strong>{question.get("category", "classic").replace("_", " ").upper()}</strong>'
+    f' &nbsp;·&nbsp; DIFFICULTY <strong>{question.get("difficulty", 1)}/10</strong>'
+    f' &nbsp;·&nbsp; GUESSES <strong>{guess_count}/{MAX_GUESSES}</strong></div>'
+    f'<p style="margin:12px 0 0;color:#dce2e7">The sentence contains <strong>{len(answer)} words</strong>.'
+    ' Guess every word in the correct order.</p></div>',
+    unsafe_allow_html=True,
+)
+
+# Legend
+legend = st.columns(3)
+legend[0].markdown("🟩 **Right word, right place**")
+legend[1].markdown("🟨 **Right word, wrong place**")
+legend[2].markdown("⬛ **Not in the sentence**")
+
+
+# ---------------------------------------------------------------------
+# Guess history
+# ---------------------------------------------------------------------
+if not st.session_state.guesses:
+    st.markdown('<p class="twss-note">Your guesses will appear here. Make the first one count.</p>', unsafe_allow_html=True)
+
+for index, entry in enumerate(st.session_state.guesses, start=1):
+    st.markdown(f'<div class="twss-meta" style="margin:15px 0 7px">GUESS {index}</div>', unsafe_allow_html=True)
+    cols = st.columns(len(answer), gap="small")
+    for col, word, state in zip(cols, entry["words"], entry["result"]):
+        css = {"green": "twss-green", "yellow": "twss-yellow", "grey": "twss-grey"}[state]
+        col.markdown(f'<div class="twss-tile {css}">{word}</div>', unsafe_allow_html=True)
+
+
+# ---------------------------------------------------------------------
+# Active round
+# ---------------------------------------------------------------------
+if not st.session_state.round_over:
+    remaining_guesses = MAX_GUESSES - guess_count
+    st.markdown('<div class="twss-panel">', unsafe_allow_html=True)
+    with st.form("guess_form", clear_on_submit=True):
+        guess_text = st.text_input(
+            "YOUR GUESS",
+            placeholder=f"Enter exactly {len(answer)} words...",
+            disabled=remaining_guesses <= 0,
+            label_visibility="visible",
+        )
+        submitted = st.form_submit_button(
+            "Lock in guess",
+            type="primary",
+            disabled=remaining_guesses <= 0,
+            use_container_width=True,
+        )
+
+    if submitted:
+        guess_words = re.findall(r"[A-Z0-9']+", guess_text.upper())
+        if len(guess_words) != len(answer):
+            st.session_state.message = f"That sentence needs exactly {len(answer)} words. Your guess wasn't counted."
+        else:
+            result = evaluate_guess(guess_words, answer)
+            st.session_state.guesses.append({"words": guess_words, "result": result})
+            st.session_state.message = ""
+            if guess_words == answer:
+                st.session_state.round_over = True
+                st.session_state.won = True
+                gained = score_for(len(st.session_state.guesses), question.get("difficulty", 1), len(st.session_state.hints_used))
+                st.session_state.total_score += gained
+                st.session_state.high_score = max(st.session_state.high_score, st.session_state.total_score)
+                st.session_state.last_score = gained
+                st.session_state.solved_this_level += 1
+                if st.session_state.solved_this_level >= 10:
+                    st.session_state.level += 1
+                    st.session_state.solved_this_level = 0
+                    st.session_state.level_up = True
+                else:
+                    st.session_state.level_up = False
+            elif len(st.session_state.guesses) >= MAX_GUESSES:
+                st.session_state.round_over = True
+                st.session_state.won = False
+                st.session_state.high_score = max(st.session_state.high_score, st.session_state.total_score)
+        st.rerun()
+
+    if st.session_state.message:
+        st.warning(st.session_state.message)
+
+    hint_col, hint_info = st.columns([1, 2])
+    with hint_col:
+        if st.button("💡 Get a hint", disabled=(hints_remaining <= 0 or guess_count >= MAX_GUESSES), use_container_width=True):
+            guessed = {word for entry in st.session_state.guesses for word in entry["words"]}
+            candidates = [
+                word for word in answer
+                if word not in st.session_state.hints_used and word not in guessed
+            ]
+            if candidates:
+                hint = random.choice(candidates)
+                st.session_state.hints_used.append(hint)
+                st.session_state.latest_hint = hint
+            else:
+                st.session_state.latest_hint = "No unrevealed words left."
+            st.rerun()
+    with hint_info:
+        st.markdown(f'<p class="twss-note" style="padding-top:10px">Hints remaining: {hints_remaining}. Each hint costs 10 points.</p>', unsafe_allow_html=True)
+
+    if st.session_state.get("latest_hint"):
+        st.info(f"Hint: **{st.session_state.latest_hint}** is in the sentence.")
+    st.markdown('</div>', unsafe_allow_html=True)
+
+
+# ---------------------------------------------------------------------
+# Round result and progression
+# ---------------------------------------------------------------------
+if st.session_state.round_over:
+    if st.session_state.won:
+        st.success(f"THAT'S WHAT SHE SAID! You got it in {len(st.session_state.guesses)} guesses. +{st.session_state.last_score} points.")
+        if st.session_state.get("level_up"):
+            st.balloons()
+            st.info(f"Level up! You're now on level {st.session_state.level}.")
+    else:
+        st.error("Out of guesses. She never said that…")
+        st.markdown(f"**The sentence was:** {question['sentence'].upper()}")
+
+    if st.button("Next sentence →", type="primary", use_container_width=True):
+        st.session_state.pop("latest_hint", None)
+        st.session_state.pop("level_up", None)
+        start_round()
+        st.rerun()
+
+st.divider()
+footer_left, footer_right = st.columns([2, 1])
+with footer_left:
+    st.caption("TWSS WORDLE · BUILT FOR THE INAPPROPRIATELY MINDED")
+with footer_right:
+    if st.button("↻ Restart game", use_container_width=True):
+        reset_game()
+        st.rerun()
