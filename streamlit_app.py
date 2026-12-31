@@ -67,7 +67,7 @@ st.markdown(
     .twss-empty { background:#1b222a; border-color:rgba(255,255,255,.12); color:#aeb7c0; }
     .twss-note { color:var(--twss-muted); font-size:12px; }
     .twss-clue { background:linear-gradient(145deg,#17212a,#10151b); border:1px solid var(--twss-line); border-radius:18px; padding:14px; margin:18px 0 22px; }
-    .twss-art { height:260px; border-radius:12px; margin:10px 0; background-image:url("images/twss-clues.svg"); background-size:400% 400%; background-repeat:no-repeat; border:1px solid rgba(255,255,255,.07); }
+    .twss-art { height:260px; border-radius:12px; margin:10px 0; background-image:url("/app/static/twss-clues.svg"); background-size:400% 400%; background-repeat:no-repeat; border:1px solid rgba(255,255,255,.07); }
     .twss-art.art-0 {background-position:0% 0%}.twss-art.art-1 {background-position:33.333% 0%}.twss-art.art-2 {background-position:66.666% 0%}.twss-art.art-3 {background-position:100% 0%}
     .twss-art.art-4 {background-position:0% 33.333%}.twss-art.art-5 {background-position:33.333% 33.333%}.twss-art.art-6 {background-position:66.666% 33.333%}.twss-art.art-7 {background-position:100% 33.333%}
     .twss-art.art-8 {background-position:0% 66.666%}.twss-art.art-9 {background-position:33.333% 66.666%}.twss-art.art-10 {background-position:66.666% 66.666%}.twss-art.art-11 {background-position:100% 66.666%}
@@ -309,7 +309,14 @@ if not st.session_state.round_over:
             if candidates:
                 hint = random.choice(candidates)
                 st.session_state.hints_used.append(hint)
-                st.session_state.latest_hint = hint
+                hint_number = len(st.session_state.hints_used)
+                position = answer.index(hint) + 1
+                if hint_number == 1:
+                    st.session_state.latest_hint = f"One of the words is in position {position}."
+                elif hint_number == 2:
+                    st.session_state.latest_hint = f"The word in position {position} starts with “{hint[0]}”."
+                else:
+                    st.session_state.latest_hint = f"The word “{hint}” appears in the sentence."
             else:
                 st.session_state.latest_hint = "No unrevealed words left."
             st.rerun()
