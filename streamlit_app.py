@@ -65,7 +65,7 @@ st.markdown(
     .twss-yellow { background:#b59f3b; border-color:#b59f3b; }
     .twss-grey { background:#3a3f46; border-color:#3a3f46; }
     .twss-empty { background:#1b222a; border-color:rgba(255,255,255,.12); color:#aeb7c0; }
-    .twss-note { color:var(--twss-muted); font-size:12px; }
+    .twss-note { color:var(--twss-muted); font-size:12px; }\n    .twss-caption { color:#e7edf2; font-size:14px; line-height:1.55; margin:9px 2px 3px; font-weight:500; }
     .twss-clue { background:linear-gradient(145deg,#17212a,#10151b); border:1px solid var(--twss-line); border-radius:18px; padding:14px; margin:18px 0 22px; }
     .twss-clue svg { display:block; width:100%; max-height:250px; margin:10px 0; border:1px solid rgba(255,255,255,.07); border-radius:12px; }
     .twss-art.art-0 {background-position:0% 0%}.twss-art.art-1 {background-position:33.333% 0%}.twss-art.art-2 {background-position:66.666% 0%}.twss-art.art-3 {background-position:100% 0%}
@@ -151,64 +151,61 @@ def hints_allowed(level):
 
 
 
-def clue_index(sentence):
-    s = sentence.lower()
-    rules = [(("longer", "length", "measuring tape", "tape measure"), 5), (("stuck", "slipping", "fit", "inside"), 0), (("big", "bigger", "size"), 1), (("fast", "early", "right now", "yet"), 2), (("stop", "keep going", "pressure", "push", "hard"), 3), (("wet", "water", "leak", "slippery"), 4), (("broke", "break", "wrong", "carefully"), 6), (("smooth", "backwards", "tight", "twist"), 7), (("mess", "messy", "accident", "fall"), 8), (("work", "printer", "mechanical", "sound", "noise"), 9), (("support", "help", "light"), 10), (("rain", "umbrella", "drip"), 11), (("tangle", "cable", "complicated"), 12), (("shaking", "spin", "intense", "violent"), 13), (("came out", "exploded", "spill", "perfectly"), 14), (("soft", "gentler", "plant", "care"), 15)]
-    for words, index in rules:
-        if any(word in s for word in words):
-            return index
-    return sum(map(ord, s)) % 16
+CLUES = [
+    {"keys": ("stuck", "jammed", "slipping", "fit inside"), "caption": "A rubber duck is wedged in a drain. Getting it out might take some careful manoeuvring.", "draw": "duck"},
+    {"keys": ("big", "bigger", "size"), "caption": "A tiny object is dwarfed by an absurdly oversized version beside it.", "draw": "big"},
+    {"keys": ("fast", "early", "right now", "yet", "timing"), "caption": "The stopwatch is racing ahead. Someone is clearly in a hurry.", "draw": "clock"},
+    {"keys": ("stop", "keep going", "pressure", "push", "hard"), "caption": "A hand is hovering over a giant button. One more push could set things off.", "draw": "button"},
+    {"keys": ("wet", "water", "leak", "slippery"), "caption": "A glass has tipped over and water is spreading across the table. Grab a towel.", "draw": "water"},
+    {"keys": ("long", "longer", "length"), "caption": "A yellow measuring tape keeps unrolling across the worktable. There is more of it than expected.", "draw": "tape"},
+    {"keys": ("broke", "break", "bend", "wrong", "carefully"), "caption": "A pencil has snapped under pressure, leaving a little pile of splinters.", "draw": "pencil"},
+    {"keys": ("smooth", "backwards", "tight", "twist", "key"), "caption": "Someone is trying to work a key into a lock. The angle matters.", "draw": "key"},
+    {"keys": ("mess", "messy", "accident", "clean", "spill"), "caption": "A bucket of bright paint has tipped over. The floor is now part of the project.", "draw": "spill"},
+    {"keys": ("work", "printer", "mechanical", "sound", "noise"), "caption": "The office printer has jammed again. A warning light flashes as paper gets stuck.", "draw": "printer"},
+    {"keys": ("support", "help"), "caption": "A stack of books leans at a dangerous angle. A little support would save the day.", "draw": "books"},
+    {"keys": ("rain", "umbrella", "drip"), "caption": "An umbrella is doing its best in a downpour. At least somebody came prepared.", "draw": "umbrella"},
+    {"keys": ("tangle", "cable", "complicated"), "caption": "A pair of earbuds has tied itself into a knot that should be impossible.", "draw": "cables"},
+    {"keys": ("shaking", "spin", "intense", "violent"), "caption": "The washing machine is shaking through its spin cycle. Something is unbalanced.", "draw": "washer"},
+    {"keys": ("came out", "exploded", "suddenly", "perfectly"), "caption": "A fizzy drink erupts the moment the tab is opened. That happened quickly.", "draw": "soda"},
+    {"keys": ("soft", "gentler", "plant", "care"), "caption": "A little plant is getting a careful watering. Easy does it — those leaves are delicate.", "draw": "plant"},
+]
 
+def find_clue(sentence):
+    text = sentence.lower().replace("’", "'")
+    matches = []
+    for clue in CLUES:
+        keys = [key for key in clue["keys"] if key in text]
+        if keys:
+            matches.append((max(map(len, keys)), clue))
+    return max(matches, key=lambda x: x[0])[1] if matches else CLUES[0]
 
+def clue_svg(clue):
+    """Make a pictorial SVG scene; kept inline to avoid static-file URL problems."""
+    art = {
+      "duck": '<rect x="45" y="175" width="230" height="22" rx="11" fill="#647b8a"/><circle cx="158" cy="128" r="52" fill="#f3c84b"/><circle cx="143" cy="111" r="6"/><circle cx="174" cy="111" r="6"/><path d="M197 128l40 12-38 14z" fill="#ed7b37"/><path d="M95 185q40-25 80 0" fill="none" stroke="#8da7ff" stroke-width="8"/>',
+      "big": '<circle cx="102" cy="150" r="35" fill="#8da7ff"/><circle cx="220" cy="135" r="82" fill="#b8f36b"/><path d="M65 220h190" stroke="#f2f4f0" stroke-width="8"/>',
+      "clock": '<circle cx="160" cy="132" r="78" fill="#e7edf2" stroke="#8da7ff" stroke-width="12"/><path d="M160 132V72M160 132l45 25" stroke="#18232c" stroke-width="10" stroke-linecap="round"/><path d="M145 42h30M160 42V29" stroke="#b8f36b" stroke-width="10"/>',
+      "button": '<rect x="55" y="143" width="210" height="55" rx="25" fill="#263643"/><circle cx="160" cy="125" r="66" fill="#b8f36b"/><path d="M160 34V18M80 66L65 50M240 66l15-16" stroke="#8da7ff" stroke-width="10"/>',
+      "water": '<path d="M90 62h140l-12 118q-58 40-116 0z" fill="#8da7ff" fill-opacity=".4" stroke="#8da7ff" stroke-width="7"/><path d="M90 145q65 25 140 0" fill="none" stroke="#b8f36b" stroke-width="8"/><path d="M65 210q95-28 190 0" fill="none" stroke="#8da7ff" stroke-width="12"/>',
+      "tape": '<path d="M48 75h205v34H48z" fill="#252f38" stroke="#b8f36b" stroke-width="5"/><path d="M80 75v20m28-20v12m28-12v20m28-20v12m28-12v20m28-20v12" stroke="#f3c84b" stroke-width="5"/><path d="M48 190q45-70 90 0t115 0" fill="none" stroke="#f3c84b" stroke-width="18" stroke-linecap="round"/><path d="M55 215h205" stroke="#8da7ff" stroke-width="7"/>',
+      "pencil": '<path d="M70 190l120-120 40 40-120 120z" fill="#f3c84b"/><path d="M70 190l-17 42 42-17" fill="#e8c5a1"/><path d="M172 89l40 40" stroke="#18232c" stroke-width="8"/><path d="M215 55l18-18m10 55l22-3" stroke="#8da7ff" stroke-width="8"/>',
+      "key": '<rect x="170" y="85" width="100" height="95" rx="16" fill="#243542"/><circle cx="105" cy="130" r="32" fill="none" stroke="#f3c84b" stroke-width="15"/><path d="M135 130h100v18h-28v20h-18v-20h-54" fill="#f3c84b"/>',
+      "spill": '<path d="M90 70h140l-15 80H105z" fill="#8da7ff"/><path d="M105 150q-30 30 5 65h100q40-35 5-65z" fill="#b8f36b"/><path d="M60 220q100-25 200 0" stroke="#b8f36b" stroke-width="15" fill="none"/>',
+      "printer": '<rect x="55" y="80" width="210" height="125" rx="15" fill="#8da7ff"/><rect x="90" y="50" width="140" height="58" rx="8" fill="#e8edf0"/><rect x="90" y="120" width="140" height="42" rx="6" fill="#18232c"/><path d="M100 178h120l-20 48H120z" fill="#f2f4f0"/><circle cx="238" cy="103" r="10" fill="#ff735f"/>',
+      "books": '<path d="M65 75h175v45H65zM78 127h160v45H78zM90 180h145v42H90z" fill="#8da7ff"/><path d="M190 220l55-82 30 82z" fill="#b8f36b"/>',
+      "umbrella": '<path d="M42 130q118-160 236 0z" fill="#8da7ff"/><path d="M160 130v85q0 20 18 2" stroke="#b8f36b" stroke-width="12" fill="none"/><path d="M72 40l-10 18m88-28v22m75-12l10 18" stroke="#8da7ff" stroke-width="7"/>',
+      "cables": '<path d="M55 100q0-60 65-20t25 80q-45 55-75-5t80-70q70 0 25 80t-90 25" fill="none" stroke="#b8f36b" stroke-width="14" stroke-linecap="round"/><path d="M60 210h25m150-155h25" stroke="#8da7ff" stroke-width="14"/>',
+      "washer": '<rect x="65" y="50" width="190" height="165" rx="18" fill="#8da7ff"/><circle cx="160" cy="135" r="58" fill="#18232c" stroke="#b8f36b" stroke-width="12"/><path d="M36 95l-16-12m260 12l16-12M36 175l-16 12m260-12l16 12" stroke="#b8f36b" stroke-width="8"/>',
+      "soda": '<rect x="100" y="72" width="120" height="150" rx="24" fill="#b8f36b"/><ellipse cx="160" cy="76" rx="60" ry="15" fill="#dbe3e7"/><path d="M160 34l-12 25m-60 20l22 10m120-10l-22 10" stroke="#8da7ff" stroke-width="9"/>',
+      "plant": '<path d="M160 200v-85m0 48q-83-8-70-83 70-6 70 83m0-16q73 0 73-75-67-5-73 75" fill="#79d8bc" stroke="#b8f36b" stroke-width="8"/><path d="M92 205h136" stroke="#8da7ff" stroke-width="13" stroke-linecap="round"/>'
+    }
+    drawing = art[clue["draw"]]
+    return ('<svg viewBox="0 0 320 250" role="img" aria-label="Visual clue illustration" xmlns="http://www.w3.org/2000/svg">'
+            '<defs><linearGradient id="cluebg" x2="1" y2="1"><stop stop-color="#1b2731"/><stop offset="1" stop-color="#10161d"/></linearGradient></defs>'
+            '<rect width="320" height="250" rx="18" fill="url(#cluebg)"/>'
+            '<circle cx="160" cy="125" r="108" fill="#18232c" stroke="#ffffff" stroke-opacity=".08"/>'
+            + drawing + '</svg>')
 
-def clue_caption(sentence):
-    s = sentence.lower()
-    captions = [
-        (("stuck", "jammed", "slipping"), "Something has got itself wedged in a very inconvenient place."),
-        (("big", "bigger", "size"), "The object is comically oversized — definitely not what the space was designed for."),
-        (("fast", "early", "right now", "yet", "slow down", "longer than"), "A stopwatch is racing ahead; this one is all about timing."),
-        (("pressure", "push", "hard", "stop", "keep going"), "Someone is putting a little too much force into that button."),
-        (("wet", "water", "slippery", "leak", "soaked"), "A glass has tipped over and water is spreading everywhere."),
-        (("long", "length"), "A measuring tape keeps unrolling, making the length impossible to ignore."),
-        (("broke", "break", "bend"), "The pencil has snapped under pressure. Maybe go a little easier."),
-        (("fit", "inside", "deeper", "pulled out"), "A key is being lined up with a keyhole — getting the fit just right."),
-        (("mess", "messy", "clean", "spill"), "A bucket has tipped over and made a spectacular mess."),
-        (("work", "printer", "sound", "noise", "mechanical"), "The office printer is jammed, flashing a warning and refusing to cooperate."),
-        (("support", "help"), "A stack of books needs a support to stop it toppling over."),
-        (("rain", "umbrella", "drip"), "An umbrella is trying its best while the rain comes down."),
-        (("tangle", "complicated", "cable"), "A pair of earbuds has become a knot that nobody asked for."),
-        (("shaking", "spin", "intense", "violent"), "The washing machine is shaking so much that something is clearly unbalanced."),
-        (("sudden", "exploded", "came out", "everywhere"), "A fizzy drink has burst open and sprayed everywhere."),
-        (("soft", "gentler", "carefully", "plant"), "A little plant is being watered gently — delicate handling matters.")
-    ]
-    for words, caption in captions:
-        if any(word in s for word in words):
-            return caption
-    return "A small everyday mishap, illustrated with rather more drama than it deserves."
-
-
-def clue_svg(index):
-    """Self-contained original vector clue art; no external asset or URL."""
-    art = [
-        '<path d="M75 160 C35 80 125 55 145 125 S245 170 215 95" fill="none" stroke="#b8f36b" stroke-width="18" stroke-linecap="round"/><path d="M70 90 C35 25 145 15 150 85" fill="none" stroke="#8da7ff" stroke-width="12" stroke-linecap="round"/>',
-        '<rect x="95" y="65" width="110" height="130" rx="18" fill="#8da7ff"/><path d="M110 65 V40 Q150 15 190 40 V65" fill="none" stroke="#b8f36b" stroke-width="12"/><path d="M110 130 H190" stroke="#18212b" stroke-width="8"/>',
-        '<circle cx="150" cy="125" r="85" fill="#17232d" stroke="#b8f36b" stroke-width="12"/><path d="M150 125 L150 65 M150 125 L205 145" stroke="#f2f4f0" stroke-width="12" stroke-linecap="round"/><circle cx="150" cy="125" r="9" fill="#8da7ff"/>',
-        '<path d="M55 175 Q150 30 245 175" fill="none" stroke="#b8f36b" stroke-width="22" stroke-linecap="round"/><path d="M75 190 H225" stroke="#8da7ff" stroke-width="12" stroke-linecap="round"/>',
-        '<path d="M95 50 C60 100 80 145 120 150 C160 155 160 205 125 220 M190 55 C235 105 210 145 180 165" fill="none" stroke="#8da7ff" stroke-width="18" stroke-linecap="round"/><circle cx="150" cy="115" r="12" fill="#b8f36b"/>',
-        '<path d="M55 175 H245 M75 145 V205 M225 145 V205 M150 65 V175" stroke="#b8f36b" stroke-width="12"/><path d="M130 85 L150 60 L170 85" fill="none" stroke="#8da7ff" stroke-width="10"/>',
-        '<path d="M90 60 L210 190 M210 60 L90 190" stroke="#b8f36b" stroke-width="18" stroke-linecap="round"/><circle cx="150" cy="125" r="75" fill="none" stroke="#8da7ff" stroke-width="8"/>',
-        '<rect x="75" y="45" width="150" height="175" rx="8" fill="#8da7ff"/><circle cx="195" cy="135" r="8" fill="#0b0d10"/><path d="M95 70 H175" stroke="#b8f36b" stroke-width="9"/>',
-        '<path d="M80 60 Q150 25 220 60 L190 200 Q150 235 110 200 Z" fill="#b8f36b"/><path d="M95 80 Q150 120 205 80" fill="none" stroke="#8da7ff" stroke-width="12"/>',
-        '<rect x="75" y="55" width="150" height="145" rx="12" fill="#8da7ff"/><rect x="95" y="80" width="110" height="70" rx="5" fill="#17232d"/><path d="M105 170 H195" stroke="#b8f36b" stroke-width="10"/>',
-        '<path d="M150 45 V205 M80 90 H220" stroke="#b8f36b" stroke-width="12" stroke-linecap="round"/><circle cx="150" cy="125" r="65" fill="none" stroke="#8da7ff" stroke-width="14"/>',
-        '<path d="M55 120 Q150 15 245 120 Z" fill="#8da7ff"/><path d="M150 120 V210 M95 210 H205" stroke="#b8f36b" stroke-width="12" stroke-linecap="round"/>',
-        '<path d="M65 70 L235 190 M235 70 L65 190" stroke="#8da7ff" stroke-width="14" stroke-linecap="round"/><path d="M150 45 V215" stroke="#b8f36b" stroke-width="10"/>',
-        '<circle cx="150" cy="125" r="80" fill="none" stroke="#8da7ff" stroke-width="16"/><path d="M150 45 V205 M70 125 H230" stroke="#b8f36b" stroke-width="10"/>',
-        '<path d="M80 80 Q150 20 220 80 L200 195 Q150 230 100 195 Z" fill="#8da7ff"/><path d="M110 120 Q150 155 190 120" stroke="#b8f36b" stroke-width="12" fill="none"/>',
-        '<path d="M150 210 V120 M150 155 C65 150 65 65 65 65 C140 55 150 100 150 120 M150 155 C235 150 235 65 235 65 C160 55 150 100 150 120" fill="#79d8bc" stroke="#b8f36b" stroke-width="8"/>'
-    ]
-    drawing = art[index % len(art)]
-    return f'<svg viewBox="0 0 300 250" role="img" aria-label="Original visual clue illustration" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="cluebg" x2="1" y2="1"><stop stop-color="#1b2731"/><stop offset="1" stop-color="#10161d"/></linearGradient></defs><rect width="300" height="250" rx="18" fill="url(#cluebg)"/><circle cx="150" cy="125" r="105" fill="#18232c" stroke="#ffffff" stroke-opacity=".08"/>{drawing}</svg>'
 
 
 def reset_game():
@@ -271,18 +268,10 @@ with mode_col:
 with mode_note:
     st.markdown(f'<p class="twss-note" style="padding-top:27px">{MODE_RULES[st.session_state.mode]["guesses"]} guesses · {MODE_RULES[st.session_state.mode]["hints"]} hints</p>', unsafe_allow_html=True)
 
-idx = clue_index(question["sentence"])
+clue = find_clue(question["sentence"])
 st.markdown('<div class="twss-meta">VISUAL CLUE · LOOK CLOSER</div>', unsafe_allow_html=True)
-if idx == 5:
-    st.image(
-        "https://images.pexels.com/photos/7147596/pexels-photo-7147596.jpeg?cs=srgb&dl=pexels-michael-burrows-7147596.jpg&fm=jpg",
-        use_container_width=True,
-        caption="A real measuring tape uncoils across a worktable — a visual cue for length."
-    )
-    st.markdown('<div class="twss-note">Photo: Michael Burrows / Pexels · Free to use under the Pexels licence.</div>', unsafe_allow_html=True)
-else:
-    st.markdown(clue_svg(idx), unsafe_allow_html=True)
-st.markdown(f'<div class="twss-caption">{clue_caption(question["sentence"])}</div><div class="twss-note">A visual hint. Not the answer.</div>', unsafe_allow_html=True)
+st.image(clue_svg(clue), use_container_width=True)
+st.markdown(f'<p class="twss-caption">{clue["caption"]}</p><p class="twss-note">A visual hint. Not the answer.</p>', unsafe_allow_html=True)
 
 # Legend
 legend = st.columns(3)
